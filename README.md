@@ -1,8 +1,8 @@
 # StatQuest, by hand
 
-Statistics and machine learning from the StatQuest YouTube course by Josh Starmer, implemented step by step in NumPy and pandas, first on one plant-disease dataset and, from phase 2, on synthetic data where the right answer is known in advance. scikit-learn is only a dev dependency, used as a reference to check my results.
+Statistics and machine learning from the StatQuest YouTube course by Josh Starmer, implemented step by step in NumPy and pandas, first on one plant-disease dataset and, from phase 2, on synthetic data where the right answer is known in advance. scikit-learn and scipy check my results, and take over where writing it by hand would only cost time.
 
-Work in progress: the latest step is 2.1, least squares.
+Work in progress: the latest step is 2.2, simple linear regression.
 
 ## Dataset
 
@@ -15,7 +15,7 @@ From phase 2 on, synthetic yields from `phase2_linear_models/data_generator.py`:
 | Step | Topic | Code |
 | --- | --- | --- |
 | 0.2–0.4 | Loading the data, attribute types, missing values | `phase0_foundation/load_soyabeans.py` |
-| 0.5 | Linear algebra in NumPy | notes in the journal |
+| 0.5 | Linear algebra in NumPy | no code |
 | 1.2 | Distances: Hamming, Euclidean, Manhattan, Gower | `phase1_evaluation/distances.py` |
 | 1.3 | k-nearest neighbours against a majority-class baseline | `phase1_evaluation/knn.py`, `baseline.py` |
 | 1.4–1.5 | Confusion matrix; precision, recall, specificity, F1; averaging across classes | `phase1_evaluation/metrics.py` |
@@ -23,10 +23,12 @@ From phase 2 on, synthetic yields from `phase2_linear_models/data_generator.py`:
 | 1.7 | Train/test, k-fold, stratified k-fold, leave-one-group-out and temporal splits | `phase1_evaluation/splits.py` |
 | 1.8 | Bias and variance: training vs. validation error by k | `phase1_evaluation/bias_variance.py` |
 | 2.1 | Least squares: residuals, sums of squares, R², a grid search over slopes, a data generator with a known answer | `phase2_linear_models/least_squares.py`, `data_generator.py` |
+| 2.1a | The p-value from zero: a world where the dose does nothing, z, degrees of freedom and Student's t | no code |
+| 2.2 | Simple linear regression: the closed form for slope and intercept, checked against `scipy.stats.linregress` | `phase2_linear_models/least_squares.py` |
 
 ## Results so far
 
-Leave-one-out kNN with k = 5 on the 266 plants without missing values (15 diseases), as recorded in step 1.6 of the journal:
+Leave-one-out kNN with k = 5 on the 266 plants without missing values (15 diseases), as measured in step 1.6:
 
 | Distance | Accuracy | Macro precision | Macro recall | Macro F1 | Macro AUC |
 | --- | --- | --- | --- | --- | --- |
@@ -35,7 +37,7 @@ Leave-one-out kNN with k = 5 on the 266 plants without missing values (15 diseas
 | Hamming | 0.8609 | 0.8992 | 0.8658 | 0.8708 | 0.9910 |
 | Euclidean | 0.8383 | 0.8766 | 0.8292 | 0.8374 | 0.9769 |
 
-Always guessing the most common disease scores 0.1504 accuracy on the same plants. Gower leads on every measure except macro AUC; the journal traces that gap to two plants that got no vote for their own class. Gower is also the only one of the four distances that can run on all 307 plants, missing values included.
+Always guessing the most common disease scores 0.1504 accuracy on the same plants. Gower leads on every measure except macro AUC; that gap comes from two plants that got no vote for their own class. Gower is also the only one of the four distances that can run on all 307 plants, missing values included.
 
 ![Training vs. validation error by k](figures/gower_knn_error_by_k.png)
 
@@ -48,10 +50,6 @@ Always guessing the most common disease scores 0.1504 accuracy on the same plant
 ![Least squares on five plots](figures/least_squares_visualization.png)
 
 *Five plots with the mean line, the best line and its residuals, and the sum of squares for every slope (step 2.1). On a thousand generated fields the grid search finds the true slope 2 on average, with a spread of 0.184 that matches σ/√Σ(x − x̄)².*
-
-## The journal
-
-[journal.md](journal.md) records, for each step, the decisions that could have gone the other way and the things that surprised me. Nothing goes there that can be read off the code.
 
 ## Running it
 
@@ -81,7 +79,6 @@ Plots are written to `figures/`.
 statquest/
 ├── data/raw/                 # soybean-large.data goes here (not tracked)
 ├── figures/                  # plots written by the scripts
-├── journal.md                # decisions and surprises, step by step
 └── src/statquest/
     ├── phase0_foundation/
     │   └── load_soyabeans.py
