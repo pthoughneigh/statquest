@@ -1,14 +1,16 @@
 # StatQuest, by hand
 
-Statistics and machine learning from the StatQuest YouTube course by Josh Starmer, implemented step by step in NumPy and pandas, first on one plant-disease dataset and, from phase 2, on synthetic data where the right answer is known in advance. scikit-learn and scipy check my results, and take over where writing it by hand would only cost time.
+Statistics and machine learning from the StatQuest YouTube course by Josh Starmer, implemented step by step in NumPy and pandas: first on one plant-disease dataset, then, from phase 2, on synthetic data where the right answer is known in advance and on real maize yields. scikit-learn and scipy check my results, and take over where writing it by hand would only cost time.
 
 Work in progress: the latest step is 2.2, simple linear regression.
 
-## Dataset
+## Data
 
 [Soybean (Large)](https://archive.ics.uci.edu/dataset/90/soybean+large) from the UCI Machine Learning Repository: 307 plants, 35 categorical attributes (most of them symptoms, the rest describing the season and the field; some nominal, some ordinal) and 19 diseases, with missing values.
 
 From phase 2 on, synthetic yields from `phase2_linear_models/data_generator.py`: a line chosen in advance plus normal noise, so the true slope is known before any method runs.
+
+From step 2.2 on, [CY-Bench](https://zenodo.org/records/17279151) v1.10, a crop-yield benchmark, for maize in Romania: yields per region (t/ha) from 1998 to 2020, daily AgERA5 weather from 2001, and a crop calendar with the start and end of the growing season. `phase0_foundation/load_cybench.py` sums the daily weather over each region's season and joins it to the yields: 824 region-years, 42 regions (41 counties and Bucharest), 2001 to 2020.
 
 ## Progress
 
@@ -24,7 +26,7 @@ From phase 2 on, synthetic yields from `phase2_linear_models/data_generator.py`:
 | 1.8 | Bias and variance: training vs. validation error by k | `phase1_evaluation/bias_variance.py` |
 | 2.1 | Least squares: residuals, sums of squares, R², a grid search over slopes, a data generator with a known answer | `phase2_linear_models/least_squares.py`, `data_generator.py` |
 | 2.1a | The p-value from zero: a world where the dose does nothing, z, degrees of freedom and Student's t | no code |
-| 2.2 | Simple linear regression: the closed form for slope and intercept, checked against `scipy.stats.linregress` | `phase2_linear_models/least_squares.py` |
+| 2.2 | Simple linear regression: the closed form for slope and intercept, checked against `scipy.stats.linregress`; CY-Bench maize yields for Romania with the season's weather | `phase2_linear_models/least_squares.py`, `phase0_foundation/load_cybench.py` |
 
 ## Results so far
 
@@ -59,10 +61,11 @@ Needs Python 3.13 and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
-Download `soybean-large.data` from the [UCI page](https://archive.ics.uci.edu/dataset/90/soybean+large) and save it as `data/raw/soybean-large.data` (the `data/` folder is not tracked). Then run any step as a module:
+Download `soybean-large.data` from the [UCI page](https://archive.ics.uci.edu/dataset/90/soybean+large) and save it as `data/raw/soybean-large.data` (the `data/` folder is not tracked). For the maize data, download `cybench-data.zip` (v1.10, 6.2 GB) from [Zenodo](https://zenodo.org/records/17279151) and extract only the `maize/RO` folder, nine files named `<variable>_maize_RO.csv`, into `data/raw/cy_bench/RO`. Then run any step as a module:
 
 ```bash
 uv run python -m statquest.phase0_foundation.load_soyabeans
+uv run python -m statquest.phase0_foundation.load_cybench
 uv run python -m statquest.phase1_evaluation.distances
 uv run python -m statquest.phase1_evaluation.baseline
 uv run python -m statquest.phase1_evaluation.knn
@@ -77,10 +80,12 @@ Plots are written to `figures/`.
 
 ```
 statquest/
-├── data/raw/                 # soybean-large.data goes here (not tracked)
+├── data/raw/                 # soybean-large.data and cy_bench/RO/ go here (not tracked)
 ├── figures/                  # plots written by the scripts
 └── src/statquest/
+    ├── config.py             # data paths
     ├── phase0_foundation/
+    │   ├── load_cybench.py
     │   └── load_soyabeans.py
     ├── phase1_evaluation/
     │   ├── baseline.py
