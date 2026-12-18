@@ -26,7 +26,7 @@ From step 2.2 on, [CY-Bench](https://zenodo.org/records/17279151) v1.10, a crop-
 | 1.8 | Bias and variance: training vs. validation error by k | `phase1_evaluation/bias_variance.py` |
 | 2.1 | Least squares: residuals, sums of squares, R², a grid search over slopes, a data generator with a known answer | `phase2_linear_models/least_squares.py`, `data_generator.py` |
 | 2.1a | The p-value from zero: a world where the dose does nothing, z, degrees of freedom and Student's t | no code |
-| 2.2 | Simple linear regression: the closed form for slope and intercept, checked against `scipy.stats.linregress`; CY-Bench maize yields for Romania with the season's weather | `phase2_linear_models/least_squares.py`, `phase0_foundation/load_cybench.py` |
+| 2.2 | Simple linear regression: the closed form for slope and intercept, the slope's standard error, t and p, all checked against `scipy.stats.linregress`; CY-Bench maize yields for Romania regressed on four seasonal weather variables | `phase2_linear_models/least_squares.py`, `phase0_foundation/load_cybench.py` |
 
 ## Results so far
 
@@ -52,6 +52,17 @@ Always guessing the most common disease scores 0.1504 accuracy on the same plant
 ![Least squares on five plots](figures/least_squares_visualization.png)
 
 *Five plots with the mean line, the best line and its residuals, and the sum of squares for every slope (step 2.1). On a thousand generated fields the grid search finds the true slope 2 on average, with a spread of 0.184 that matches σ/√Σ(x − x̄)².*
+
+Maize in Romania, 824 region-years (step 2.2): the yield regressed on each of four seasonal weather variables, one at a time.
+
+| x, over the growing season | Slope | p | R² |
+| --- | --- | --- | --- |
+| Water balance, precipitation minus evapotranspiration (sum, mm) | +0.098 t/ha per 100 mm | 0.0012 | 0.0126 |
+| Precipitation (sum, mm) | +0.107 t/ha per 100 mm | 0.015 | 0.0071 |
+| Daily maximum temperature (mean, °C) | −0.040 t/ha per °C | 0.22 | 0.0018 |
+| Solar radiation (sum) | −0.032 t/ha per 100 MJ/m² | 0.20 | 0.0020 |
+
+The water balance explains the most of the four, and still only 1.3% of the spread in yields. With 824 region-years even a weak slope gets a small p-value: for one x, t² = (n − 2)·R²/(1 − R²). The slopes for temperature and radiation cannot be told apart from zero.
 
 ## Running it
 

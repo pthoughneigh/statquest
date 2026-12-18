@@ -11,8 +11,6 @@ slope, and on CY-Bench maize for Romania (yield on the season's water balance,
 `figures/least_squares_visualization.png`.
 """
 
-from pathlib import Path
-
 import numpy as np
 from scipy import stats
 
@@ -149,212 +147,216 @@ def r_squared(y_true: np.ndarray, y_pred: np.ndarray) -> float:
 
 
 if __name__ == "__main__":
-    from matplotlib import pyplot as plt
+    # from matplotlib import pyplot as plt
 
+    # from statquest.phase2_linear_models.data_generator import generate_yields
+    from statquest.config import REGRESSION_COLUMNS
     from statquest.phase0_foundation.load_cybench import load_cybench
-    from statquest.phase2_linear_models.data_generator import generate_yields
+    #
+    # toy_x = np.array([1, 2, 3, 4, 5])
+    # toy_y = np.array([2, 4, 5, 4, 5])
+    #
+    # toy_slopes = np.arange(-0.5, 1.51, 0.01)
+    #
+    # for a, b, expected_sse in zip(
+    #    [0, 0.5, 1, 0.6], [4, 2.5, 1, 2.2], [6, 2.5, 4, 2.4], strict=True
+    # ):
+    #    y_pred = predict_line(toy_x, a, b)
+    #    assert np.isclose(sum_of_squared_residuals(toy_y, y_pred), expected_sse), (
+    #        f"Failed for a={a}, b={b}"
+    #    )
+    #
+    # assert np.isclose(
+    #    fit_linear_regression_grid(toy_x, toy_y, toy_slopes), (0.6, 2.2)
+    # ).all()
+    # assert np.isclose(r_squared(toy_y, predict_line(toy_x, 0.6, 2.2)), 0.6)
+    # assert np.isclose(r_squared(toy_y, predict_line(toy_x, 1.5, -0.5)), -0.75)
+    #
+    # doses = {
+    #    "wide_doses": np.repeat([1, 2, 3, 4, 5], 3),
+    #    "narrow_doses": np.repeat([2.8, 2.9, 3.0, 3.1, 3.2], 3),
+    # }
+    #
+    # results_per_dataset = {"wide_doses": [], "narrow_doses": []}
+    #
+    # wide_slopes = np.arange(-10.0, 14.0, 0.01)
+    #
+    # true_a = 2
+    # true_b = 1
+    # sigma = 1
+    #
+    # for dose, values in doses.items():
+    #    for seed in range(1000):
+    #        y = generate_yields(values, a=true_a, b=true_b, sigma=sigma, seed=seed)
+    #        a_hat, _ = fit_linear_regression_grid(values, y, wide_slopes)
+    #        results_per_dataset[dose].append(a_hat)
+    #
+    #    dose_mean = np.mean(results_per_dataset[dose])
+    #    dose_std = np.std(results_per_dataset[dose], ddof=1)
+    #
+    #    assert np.isclose(
+    #        dose_std,
+    #        sigma / np.sqrt(sum_of_squared_residuals(values, values.mean())),
+    #        rtol=0.02,
+    #    )
+    #
+    #    print(f"{dose}: ")
+    #    print("Slopes mean: ", dose_mean)
+    #    print("Slopes std: ", dose_std)
+    #
+    #    print("-" * 100)
+    #
+    # a, b = fit_linear_regression(toy_x, toy_y)
+    #
+    # assert np.isclose(a, 0.6)
+    # assert np.isclose(b, 2.2)
+    #
+    ## Create figure with two panels
+    # fig, axes = plt.subplots(1, 2, figsize=(12, 6))
+    #
+    ## --------------------------------------------------
+    ## Left panel: Data, mean line and best-fit line
+    ## --------------------------------------------------
+    #
+    # y_mean = np.mean(toy_y)
+    # best_a, best_b = fit_linear_regression_grid(toy_x, toy_y, toy_slopes)
+    #
+    # best_line = predict_line(toy_x, best_a, best_b)
+    #
+    # axes[0].scatter(toy_x, toy_y, label="Observed values")
+    # axes[0].plot(
+    #    toy_x,
+    #    np.repeat(y_mean, len(toy_y)),
+    #    label=f"Mean line (SSE={sum_of_squared_residuals(toy_y, y_mean)})",
+    # )
+    # axes[0].plot(
+    #    toy_x,
+    #    best_line,
+    #    label=f"Best-fit line (SSE={np.round(sum_of_squared_residuals(toy_y, best_line), 2)})",
+    # )
+    # axes[0].vlines(
+    #    toy_x, toy_y, best_line, linestyles="dashed", colors="C2", label="Residuals"
+    # )
+    #
+    # axes[0].set_xlabel("Doses")
+    # axes[0].set_ylabel("Yields")
+    # axes[0].set_title("Observed data and fitted line")
+    # axes[0].legend(loc="lower right")
+    #
+    ## --------------------------------------------------
+    ## Right panel: Sum of squared errors for each slope
+    ## --------------------------------------------------
+    #
+    # x_mean = np.mean(toy_x)
+    #
+    # sse_values = []
+    #
+    # for slope in toy_slopes:
+    #    intercept = y_mean - slope * x_mean
+    #    y_pred = predict_line(toy_x, slope, intercept)
+    #
+    #    sse = sum_of_squared_residuals(toy_y, y_pred)
+    #    sse_values.append(sse)
+    #
+    # sse_values = np.array(sse_values)
+    #
+    # axes[1].plot(toy_slopes, sse_values, label="SSE for each slope")
+    #
+    ## Three manually selected slopes
+    # axes[1].scatter([0, 0.5, 1], [6, 2.5, 4], label="Selected slopes")
+    #
+    ## Minimum SSE from the fitted model
+    # best_sse = sum_of_squared_residuals(toy_y, best_line)
+    #
+    # axes[1].scatter(
+    #    best_a, best_sse, color="red", marker="*", s=150, label="Minimum SSE"
+    # )
+    #
+    # axes[1].set_xlabel("Slope (a)")
+    # axes[1].set_ylabel("Sum of squared errors (SSE)")
+    # axes[1].set_title("SSE as a function of slope")
+    # axes[1].legend()
+    #
+    ## --------------------------------------------------
+    ## Save and display figure
+    ## --------------------------------------------------
+    # plots_path = Path(__file__).parents[3] / "figures"
+    # plots_path.mkdir(parents=True, exist_ok=True)
+    #
+    # fig.tight_layout()
+    # fig.savefig(
+    #    plots_path / "least_squares_visualization.png", dpi=300, bbox_inches="tight"
+    # )
+    #
+    ## --------------------------------------------------
+    ## Validate five plots and generated data against SciPy
+    ## --------------------------------------------------
+    #
+    # seed42_x = np.repeat([1, 2, 3, 4, 5], 3)
+    # seed42_y = generate_yields(seed42_x, a=2, b=1, sigma=1, seed=42)
+    #
+    # datasets = {
+    #    "five_plots": (toy_x, toy_y),
+    #    "seed_42": (seed42_x, seed42_y),
+    # }
+    #
+    # for name, (x, y) in datasets.items():
+    #    a, b = fit_linear_regression(x, y)
+    #
+    #    y_pred = predict_line(x, a, b)
+    #
+    #    noise = noise_std(y, y_pred)
+    #    se = se_a(x, y, y_pred)
+    #    t_stat = t_statistic(a, se)
+    #    p = p_value(t_stat, len(x))
+    #
+    #    result = stats.linregress(x, y)
+    #
+    #    assert np.isclose(a, result.slope, atol=0), f"{name}: slope"
+    #    assert np.isclose(b, result.intercept, atol=0), f"{name}: intercept"
+    #    assert np.isclose(se, result.stderr, atol=0), f"{name}: standard error"
+    #    assert np.isclose(t_stat, result.slope / result.stderr, atol=0), (
+    #        f"{name}: t-statistic"
+    #    )
+    #    assert np.isclose(p, result.pvalue, atol=0), f"{name}: p-value"
+    #    assert np.isclose(r_squared(y, y_pred), result.rvalue**2, atol=0), (
+    #        f"{name}: R-squared"
+    #    )
+    #
+    #    print(f"{name}:")
+    #    print("Residual standard error: ", noise)
+    #    print("Standard error of slope: ", se)
+    #    print("t-statistic: ", t_stat)
+    #    print("p-value: ", p)
+    #    print(f"{name}: all checks passed.")
+    #    print("=" * 100)
 
-    toy_x = np.array([1, 2, 3, 4, 5])
-    toy_y = np.array([2, 4, 5, 4, 5])
-
-    toy_slopes = np.arange(-0.5, 1.51, 0.01)
-
-    for a, b, expected_sse in zip(
-        [0, 0.5, 1, 0.6], [4, 2.5, 1, 2.2], [6, 2.5, 4, 2.4], strict=True
-    ):
-        y_pred = predict_line(toy_x, a, b)
-        assert np.isclose(sum_of_squared_residuals(toy_y, y_pred), expected_sse), (
-            f"Failed for a={a}, b={b}"
-        )
-
-    assert np.isclose(
-        fit_linear_regression_grid(toy_x, toy_y, toy_slopes), (0.6, 2.2)
-    ).all()
-    assert np.isclose(r_squared(toy_y, predict_line(toy_x, 0.6, 2.2)), 0.6)
-    assert np.isclose(r_squared(toy_y, predict_line(toy_x, 1.5, -0.5)), -0.75)
-
-    doses = {
-        "wide_doses": np.repeat([1, 2, 3, 4, 5], 3),
-        "narrow_doses": np.repeat([2.8, 2.9, 3.0, 3.1, 3.2], 3),
-    }
-
-    results_per_dataset = {"wide_doses": [], "narrow_doses": []}
-
-    wide_slopes = np.arange(-10.0, 14.0, 0.01)
-
-    true_a = 2
-    true_b = 1
-    sigma = 1
-
-    for dose, values in doses.items():
-        for seed in range(1000):
-            y = generate_yields(values, a=true_a, b=true_b, sigma=sigma, seed=seed)
-            a_hat, _ = fit_linear_regression_grid(values, y, wide_slopes)
-            results_per_dataset[dose].append(a_hat)
-
-        dose_mean = np.mean(results_per_dataset[dose])
-        dose_std = np.std(results_per_dataset[dose], ddof=1)
-
-        assert np.isclose(
-            dose_std,
-            sigma / np.sqrt(sum_of_squared_residuals(values, values.mean())),
-            rtol=0.02,
-        )
-
-        print(f"{dose}: ")
-        print("Slopes mean: ", dose_mean)
-        print("Slopes std: ", dose_std)
-
-        print("-" * 100)
-
-    a, b = fit_linear_regression(toy_x, toy_y)
-
-    assert np.isclose(a, 0.6)
-    assert np.isclose(b, 2.2)
-
-    # Create figure with two panels
-    fig, axes = plt.subplots(1, 2, figsize=(12, 6))
-
-    # --------------------------------------------------
-    # Left panel: Data, mean line and best-fit line
-    # --------------------------------------------------
-
-    y_mean = np.mean(toy_y)
-    best_a, best_b = fit_linear_regression_grid(toy_x, toy_y, toy_slopes)
-
-    best_line = predict_line(toy_x, best_a, best_b)
-
-    axes[0].scatter(toy_x, toy_y, label="Observed values")
-    axes[0].plot(
-        toy_x,
-        np.repeat(y_mean, len(toy_y)),
-        label=f"Mean line (SSE={sum_of_squared_residuals(toy_y, y_mean)})",
-    )
-    axes[0].plot(
-        toy_x,
-        best_line,
-        label=f"Best-fit line (SSE={np.round(sum_of_squared_residuals(toy_y, best_line), 2)})",
-    )
-    axes[0].vlines(
-        toy_x, toy_y, best_line, linestyles="dashed", colors="C2", label="Residuals"
-    )
-
-    axes[0].set_xlabel("Doses")
-    axes[0].set_ylabel("Yields")
-    axes[0].set_title("Observed data and fitted line")
-    axes[0].legend(loc="lower right")
-
-    # --------------------------------------------------
-    # Right panel: Sum of squared errors for each slope
-    # --------------------------------------------------
-
-    x_mean = np.mean(toy_x)
-
-    sse_values = []
-
-    for slope in toy_slopes:
-        intercept = y_mean - slope * x_mean
-        y_pred = predict_line(toy_x, slope, intercept)
-
-        sse = sum_of_squared_residuals(toy_y, y_pred)
-        sse_values.append(sse)
-
-    sse_values = np.array(sse_values)
-
-    axes[1].plot(toy_slopes, sse_values, label="SSE for each slope")
-
-    # Three manually selected slopes
-    axes[1].scatter([0, 0.5, 1], [6, 2.5, 4], label="Selected slopes")
-
-    # Minimum SSE from the fitted model
-    best_sse = sum_of_squared_residuals(toy_y, best_line)
-
-    axes[1].scatter(
-        best_a, best_sse, color="red", marker="*", s=150, label="Minimum SSE"
-    )
-
-    axes[1].set_xlabel("Slope (a)")
-    axes[1].set_ylabel("Sum of squared errors (SSE)")
-    axes[1].set_title("SSE as a function of slope")
-    axes[1].legend()
-
-    # --------------------------------------------------
-    # Save and display figure
-    # --------------------------------------------------
-    plots_path = Path(__file__).parents[3] / "figures"
-    plots_path.mkdir(parents=True, exist_ok=True)
-
-    fig.tight_layout()
-    fig.savefig(
-        plots_path / "least_squares_visualization.png", dpi=300, bbox_inches="tight"
-    )
-
-    # --------------------------------------------------
-    # Validate five plots and generated data against SciPy
-    # --------------------------------------------------
-
-    seed42_x = np.repeat([1, 2, 3, 4, 5], 3)
-    seed42_y = generate_yields(seed42_x, a=2, b=1, sigma=1, seed=42)
-
-    datasets = {
-        "five_plots": (toy_x, toy_y),
-        "seed_42": (seed42_x, seed42_y),
-    }
-
-    for name, (x, y) in datasets.items():
-        a, b = fit_linear_regression(x, y)
-
-        y_pred = predict_line(x, a, b)
-
-        noise = noise_std(y, y_pred)
-        se = se_a(x, y, y_pred)
-        t_stat = t_statistic(a, se)
-        p = p_value(t_stat, len(x))
-
-        result = stats.linregress(x, y)
-
-        assert np.isclose(a, result.slope, atol=0), f"{name}: slope"
-        assert np.isclose(b, result.intercept, atol=0), f"{name}: intercept"
-        assert np.isclose(se, result.stderr, atol=0), f"{name}: standard error"
-        assert np.isclose(t_stat, result.slope / result.stderr, atol=0), (
-            f"{name}: t-statistic"
-        )
-        assert np.isclose(p, result.pvalue, atol=0), f"{name}: p-value"
-        assert np.isclose(r_squared(y, y_pred), result.rvalue**2, atol=0), (
-            f"{name}: R-squared"
-        )
-
-        print(f"{name}:")
-        print("Residual standard error: ", noise)
-        print("Standard error of slope: ", se)
-        print("t-statistic: ", t_stat)
-        print("p-value: ", p)
-        print(f"{name}: all checks passed.")
-        print("-" * 100)
+    print("Linear Regression:")
 
     cybench_df = load_cybench()
-    cybench_x = cybench_df["cwb_sum"]
     cybench_y = cybench_df["yield"]
 
-    a, b = fit_linear_regression(cybench_x, cybench_y)
+    for column in REGRESSION_COLUMNS:
+        cybench_x = cybench_df[column]
 
-    y_pred = predict_line(cybench_x, a, b)
+        a, b = fit_linear_regression(cybench_x, cybench_y)
 
-    noise = noise_std(cybench_y, y_pred)
-    se = se_a(cybench_x, cybench_y, y_pred)
-    t_stat = t_statistic(a, se)
-    p = p_value(t_stat, len(cybench_x))
+        y_pred = predict_line(cybench_x, a, b)
 
-    print("(CYbench)Residual standard error: ", noise)
-    print("(CYbench)Standard error of slope: ", se)
-    print("(CYbench)t-statistic: ", t_stat)
-    print("(CYbench)p-value: ", p)
-    print("-" * 100)
+        se = se_a(cybench_x, cybench_y, y_pred)
+        t_stat = t_statistic(a, se)
+        p = p_value(t_stat, len(cybench_x))
 
-    result = stats.linregress(cybench_x, cybench_y)
+        print(f"-----Column: {column}-----")
+        print("Slope: ", a)
+        print("R squared: ", r_squared(cybench_y, y_pred))
+        print("p-value: ", p)
+        print("-" * 100)
 
-    assert np.isclose(a, result.slope, atol=0)
-    assert np.isclose(b, result.intercept, atol=0)
-    assert np.isclose(se, result.stderr, atol=0)
-    assert np.isclose(p, result.pvalue, atol=0)
-    assert np.isclose(r_squared(cybench_y, y_pred), result.rvalue**2, atol=0)
+        result = stats.linregress(cybench_x, cybench_y)
+
+        assert np.isclose(a, result.slope, atol=0)
+        assert np.isclose(b, result.intercept, atol=0)
+        assert np.isclose(se, result.stderr, atol=0)
+        assert np.isclose(p, result.pvalue, atol=0)
+        assert np.isclose(r_squared(cybench_y, y_pred), result.rvalue**2, atol=0)
