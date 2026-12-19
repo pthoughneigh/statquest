@@ -156,7 +156,13 @@ if __name__ == "__main__":
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
     fig_residuals_vs_fitted.write_html(
-        PLOTS_DIR / "residuals_vs_fitted_cwb_sum.html", include_plotlyjs="cdn"
+        PLOTS_DIR / "residuals_vs_fitted_cwb_sum.html",
+        include_plotlyjs="cdn",
+        div_id="residuals_vs_fitted_cwb_sum",
     )
 
-    fig_qq_plot.write_html(PLOTS_DIR / "qq_cwb_sum.html", include_plotlyjs="cdn")
+    fig_qq_plot.write_html(
+        PLOTS_DIR / "qq_cwb_sum.html",
+        include_plotlyjs="cdn",
+        div_id="qq_cwb_sum",
+    )
