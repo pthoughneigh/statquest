@@ -91,7 +91,7 @@ def load_cybench() -> pd.DataFrame:
     meteo_df = _load_csv(METEO_PATH)
     crop_calendar_df = _load_csv(CROP_CALENDAR_PATH)
     yields_df = _load_csv(YIELD_PATH)
-    yields_df = yields_df[yields_df['harvest_area'] > 0]
+    yields_df = yields_df[yields_df["harvest_area"] > 0]
 
     aggregated_meteo_df = _seasonal_weather(
         meteo_df,
