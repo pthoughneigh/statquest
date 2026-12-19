@@ -1,14 +1,10 @@
-from pathlib import Path
-
 import pandas as pd
 
-soyabeans_path = "data/raw/soybean-large.data"
-
-path = Path(__file__).parents[3] / soyabeans_path
+from statquest.config import SOYBEANS_DATA
 
 
 def load_soyabeans_csv() -> pd.DataFrame:
-    data = pd.read_csv(path, header=None, na_values="?")
+    data = pd.read_csv(SOYBEANS_DATA, header=None, na_values="?")
     data.columns = names
     return data
 

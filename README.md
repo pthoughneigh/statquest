@@ -72,7 +72,7 @@ Needs Python 3.13 and [uv](https://docs.astral.sh/uv/).
 uv sync
 ```
 
-Download `soybean-large.data` from the [UCI page](https://archive.ics.uci.edu/dataset/90/soybean+large) and save it as `data/raw/soybean-large.data` (the `data/` folder is not tracked). For the maize data, download `cybench-data.zip` (v1.10, 6.2 GB) from [Zenodo](https://zenodo.org/records/17279151) and extract only the `maize/RO` folder, nine files named `<variable>_maize_RO.csv`, into `data/raw/cy_bench/RO`. Then run any step as a module:
+Download `soybean-large.data` from the [UCI page](https://archive.ics.uci.edu/dataset/90/soybean+large) and save it as `data/raw/soybeans/soybean-large.data` (the `data/` folder is not tracked). For the maize data, download `cybench-data.zip` (v1.10, 6.2 GB) from [Zenodo](https://zenodo.org/records/17279151) and extract only the `maize/RO` folder, nine files named `<variable>_maize_RO.csv`, into `data/raw/cy_bench/RO`. Then run any step as a module:
 
 ```bash
 uv run python -m statquest.phase0_foundation.load_soyabeans
@@ -83,6 +83,7 @@ uv run python -m statquest.phase1_evaluation.knn
 uv run python -m statquest.phase1_evaluation.bias_variance
 uv run python -m statquest.phase2_linear_models.data_generator
 uv run python -m statquest.phase2_linear_models.least_squares
+uv run python -m statquest.phase2_linear_models.diagnostics
 ```
 
 Plots are written to `figures/`.
@@ -91,10 +92,10 @@ Plots are written to `figures/`.
 
 ```
 statquest/
-├── data/raw/                 # soybean-large.data and cy_bench/RO/ go here (not tracked)
+├── data/raw/                 # soybeans/ and cy_bench/RO/ go here (not tracked)
 ├── figures/                  # plots written by the scripts
 └── src/statquest/
-    ├── config.py             # data paths
+    ├── config.py             # data and figure paths, shared column lists
     ├── phase0_foundation/
     │   ├── load_cybench.py
     │   └── load_soyabeans.py
@@ -107,5 +108,6 @@ statquest/
     │   └── splits.py
     └── phase2_linear_models/
         ├── data_generator.py
+        ├── diagnostics.py
         └── least_squares.py
 ```

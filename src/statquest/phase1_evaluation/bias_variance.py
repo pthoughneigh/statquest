@@ -1,9 +1,8 @@
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
+from statquest.config import PLOTS_DIR
 from statquest.phase1_evaluation.distances import make_gower
 from statquest.phase1_evaluation.knn import rank_neighbours, vote
 from statquest.phase1_evaluation.splits import stratified_k_fold_split
@@ -104,8 +103,7 @@ if __name__ == "__main__":
         )
 
     k = np.arange(1, max_k + 1)
-    plots_path = Path(__file__).parents[3] / "figures"
-    plots_path.mkdir(parents=True, exist_ok=True)
+    PLOTS_DIR.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(1, 2, figsize=(12, 7), sharey=True)
 
     for ax, dataset_name in zip(axes, ["set_266", "set_307"]):
@@ -134,4 +132,4 @@ if __name__ == "__main__":
     axes[0].set_ylabel("error")
     axes[0].legend()
 
-    fig.savefig(plots_path / "gower_knn_error_by_k.png", dpi=300, bbox_inches="tight")
+    fig.savefig(PLOTS_DIR / "gower_knn_error_by_k.png", dpi=300, bbox_inches="tight")

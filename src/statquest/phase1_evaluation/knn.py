@@ -1,10 +1,10 @@
 from collections.abc import Callable
-from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
+from statquest.config import PLOTS_DIR
 from statquest.phase1_evaluation.distances import (
     euclidean_distance,
     hamming_distance,
@@ -152,8 +152,7 @@ if __name__ == "__main__":
     matrix = gower_results["matrix"]
     classes_to_plot = ["brown-spot", "frog-eye-leaf-spot"]
 
-    plots_path = Path(__file__).parents[3] / "figures"
-    plots_path.mkdir(parents=True, exist_ok=True)
+    PLOTS_DIR.mkdir(parents=True, exist_ok=True)
     fig, axes = plt.subplots(nrows=1, ncols=len(classes_to_plot), figsize=(24, 8))
 
     for i, class_name in enumerate(classes_to_plot):
@@ -194,9 +193,7 @@ if __name__ == "__main__":
 
         axes[i].legend()
 
-    fig.savefig(
-        plots_path / "gower_knn_per_class_roc.png", dpi=300, bbox_inches="tight"
-    )
+    fig.savefig(PLOTS_DIR / "gower_knn_per_class_roc.png", dpi=300, bbox_inches="tight")
 
     summary = pd.DataFrame(rows).set_index("distance")
     print(summary.round(4))

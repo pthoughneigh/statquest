@@ -1,9 +1,8 @@
-from pathlib import Path
-
 import numpy as np
 import pandas as pd
 from matplotlib import pyplot as plt
 
+from statquest.config import PLOTS_DIR
 from statquest.phase0_foundation.load_soyabeans import load_soyabeans_csv
 from statquest.phase1_evaluation.metrics import confusion_matrix, summarize_matrix
 
@@ -35,8 +34,7 @@ if __name__ == "__main__":
     pd.set_option("display.max_rows", None)
     pd.set_option("display.max_columns", None)
 
-    plots_path = Path(__file__).parents[3] / "figures"
-    plots_path.mkdir(parents=True, exist_ok=True)
+    PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
     data = load_soyabeans_csv()
     class_column_value_counts = data["class"].value_counts()
@@ -48,7 +46,7 @@ if __name__ == "__main__":
     ax.set_xlabel("Number of cases")
     ax.set_ylabel("Disease")
     ax.bar_label(b)
-    fig.savefig(plots_path / "baseline.png", bbox_inches="tight")
+    fig.savefig(PLOTS_DIR / "baseline.png", bbox_inches="tight")
 
     # Rows with no missing feature values.
     complete_rows = data.drop("class", axis=1).notna().all(axis=1)
