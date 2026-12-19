@@ -108,7 +108,7 @@ def plot_qq(y_true: np.ndarray, y_pred: np.ndarray) -> go.Figure:
 
     fig.update_layout(
         title="Q-Q",
-        xaxis_title="Theoretical normal quantiles“",
+        xaxis_title="Theoretical normal quantiles",
         yaxis_title="Standardized residuals",
         template="plotly_white",
     )
