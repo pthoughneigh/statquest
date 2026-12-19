@@ -7,11 +7,14 @@ model's ŷ, not x, so the same checks serve every model from 2.3 on.
 
 `__main__` runs them on CY-Bench maize for Romania, yield on the season's water
 balance (`cwb_sum`), checks them against statsmodels OLS, and writes
-`figures/residuals_vs_fitted_cwb_sum.html`.
+`figures/residuals_vs_fitted_cwb_sum.html` and `figures/qq_cwb_sum.html`.
 """
 
 import numpy as np
 import plotly.graph_objects as go
+import scipy
+
+from statquest.phase2_linear_models.least_squares import noise_std
 
 
 def residuals(
@@ -60,6 +63,59 @@ def plot_residuals_vs_fitted(
     return fig
 
 
+def normal_quantiles(n: int) -> np.ndarray:
+    """Return z_i = Φ⁻¹((i − 0.5)/n) for i = 1, …, n.
+
+    The places where the i-th smallest of n values from a standard normal
+    distribution is expected; `sm.ProbPlot(..., a=0.5)` uses the same.
+    """
+    i = np.arange(1, n + 1)
+    return scipy.stats.norm.ppf((i - 0.5) / n)
+
+
+def plot_qq(y_true: np.ndarray, y_pred: np.ndarray) -> go.Figure:
+    """Plot the sorted residuals, divided by s, against the normal quantiles.
+
+    Normal residuals lie on the dashed line y = x. A right end that rises above
+    it is a long upper tail; an S around it means both tails are heavy.
+    """
+    standardized_residuals = np.sort(residuals(y_true, y_pred)) / noise_std(
+        y_true, y_pred
+    )
+    norm_quantiles = normal_quantiles(len(y_true))
+
+    fig = go.Figure()
+
+    fig.add_trace(
+        go.Scatter(
+            x=norm_quantiles,
+            y=standardized_residuals,
+            mode="markers",
+            name="Residuals",
+            marker={"color": "blue"},
+        )
+    )
+
+    fig.add_trace(
+        go.Scatter(
+            x=norm_quantiles,
+            y=norm_quantiles,
+            mode="lines",
+            line={"color": "gray", "dash": "dash"},
+            name="Reference line",
+        )
+    )
+
+    fig.update_layout(
+        title="Q-Q",
+        xaxis_title="Theoretical normal quantiles“",
+        yaxis_title="Standardized residuals",
+        template="plotly_white",
+    )
+
+    return fig
+
+
 if __name__ == "__main__":
     import statsmodels.api as sm
 
@@ -86,11 +142,21 @@ if __name__ == "__main__":
     np.testing.assert_allclose(y_pred, results.fittedvalues, atol=0)
     np.testing.assert_allclose(resid, results.resid, atol=0)
 
+    pp = sm.ProbPlot(resid, a=0.5)
+    zis = normal_quantiles(len(y))
+    sorted_residuals = np.sort(residuals(y, y_pred))
+
+    np.testing.assert_allclose(pp.theoretical_quantiles, zis, atol=0)
+    np.testing.assert_allclose(pp.sample_quantiles, sorted_residuals, atol=0)
+
     # Visualization
-    fig = plot_residuals_vs_fitted(y, y_pred)
+    fig_residuals_vs_fitted = plot_residuals_vs_fitted(y, y_pred)
+    fig_qq_plot = plot_qq(y, y_pred)
 
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
-    fig.write_html(
+    fig_residuals_vs_fitted.write_html(
         PLOTS_DIR / "residuals_vs_fitted_cwb_sum.html", include_plotlyjs="cdn"
     )
+
+    fig_qq_plot.write_html(PLOTS_DIR / "qq_cwb_sum.html", include_plotlyjs="cdn")
