@@ -6,9 +6,11 @@ year, daily AgERA5 weather per region, and the crop calendar with the start
 (`sos`) and end (`eos`) of the growing season as days of the year.
 
 The daily weather is reduced to one row per region and year over the growing
-season and joined to the yields: 824 region-years, 42 regions (41 counties and
+season and joined to the yields: 820 region-years, 42 regions (41 counties and
 Bucharest), 2001 to 2020. The 122 yields of 1998 to 2000 have no weather and
-drop out of the join.
+drop out of the join. Four rows of Bucharest (RO321: 2016, 2018, 2019 and
+2020) have a harvest area of 0 ha: no maize was grown, so their yield of 0 is
+not a measurement, and they are dropped before the join.
 """
 
 from pathlib import Path
@@ -77,18 +79,19 @@ def _seasonal_weather(meteo: pd.DataFrame, calendar: pd.DataFrame) -> pd.DataFra
 
 
 def load_cybench() -> pd.DataFrame:
-    """Return the 824 region-years: the seasonal weather joined to the yields.
+    """Return the 820 region-years: the seasonal weather joined to the yields.
 
-    The join is inner on `adm_id` and `harvest_year`, so only region-years with
-    both weather and a yield remain. Columns: `adm_id`, `harvest_year`, the four
-    seasonal columns of `_seasonal_weather`, and the yield file's columns,
-    among them `yield` (t/ha), `harvest_area` (ha) and `production` (t).
-    `production` is `yield` times `harvest_area`, so it is never a predictor of
-    yield.
+    Yield rows with a harvest area of 0 ha are dropped first. The join is inner
+    on `adm_id` and `harvest_year`, so only region-years with both weather and a
+    yield remain. Columns: `adm_id`, `harvest_year`, the four seasonal columns
+    of `_seasonal_weather`, and the yield file's columns, among them `yield`
+    (t/ha), `harvest_area` (ha) and `production` (t). `production` is `yield`
+    times `harvest_area`, so it is never a predictor of yield.
     """
     meteo_df = _load_csv(METEO_PATH)
     crop_calendar_df = _load_csv(CROP_CALENDAR_PATH)
     yields_df = _load_csv(YIELD_PATH)
+    yields_df = yields_df[yields_df['harvest_area'] > 0]
 
     aggregated_meteo_df = _seasonal_weather(
         meteo_df,

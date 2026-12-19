@@ -10,7 +10,7 @@ Work in progress: the latest step is 2.2, simple linear regression.
 
 From phase 2 on, synthetic yields from `phase2_linear_models/data_generator.py`: a line chosen in advance plus normal noise, so the true slope is known before any method runs.
 
-From step 2.2 on, [CY-Bench](https://zenodo.org/records/17279151) v1.10, a crop-yield benchmark, for maize in Romania: yields per region (t/ha) from 1998 to 2020, daily AgERA5 weather from 2001, and a crop calendar with the start and end of the growing season. `phase0_foundation/load_cybench.py` sums the daily weather over each region's season and joins it to the yields: 824 region-years, 42 regions (41 counties and Bucharest), 2001 to 2020.
+From step 2.2 on, [CY-Bench](https://zenodo.org/records/17279151) v1.10, a crop-yield benchmark, for maize in Romania: yields per region (t/ha) from 1998 to 2020, daily AgERA5 weather from 2001, and a crop calendar with the start and end of the growing season. `phase0_foundation/load_cybench.py` sums the daily weather over each region's season and joins it to the yields: 820 region-years, 42 regions (41 counties and Bucharest), 2001 to 2020. Four Bucharest rows with a harvest area of 0 ha, where no maize was grown, are left out.
 
 ## Progress
 
@@ -53,16 +53,16 @@ Always guessing the most common disease scores 0.1504 accuracy on the same plant
 
 *Five plots with the mean line, the best line and its residuals, and the sum of squares for every slope (step 2.1). On a thousand generated fields the grid search finds the true slope 2 on average, with a spread of 0.184 that matches σ/√Σ(x − x̄)².*
 
-Maize in Romania, 824 region-years (step 2.2): the yield regressed on each of four seasonal weather variables, one at a time.
+Maize in Romania, 820 region-years (step 2.2): the yield regressed on each of four seasonal weather variables, one at a time.
 
 | x, over the growing season | Slope | p | R² |
 | --- | --- | --- | --- |
-| Water balance, precipitation minus evapotranspiration (sum, mm) | +0.098 t/ha per 100 mm | 0.0012 | 0.0126 |
-| Precipitation (sum, mm) | +0.107 t/ha per 100 mm | 0.015 | 0.0071 |
-| Daily maximum temperature (mean, °C) | −0.040 t/ha per °C | 0.22 | 0.0018 |
-| Solar radiation (sum) | −0.032 t/ha per 100 MJ/m² | 0.20 | 0.0020 |
+| Water balance, precipitation minus evapotranspiration (sum, mm) | +0.090 t/ha per 100 mm | 0.0028 | 0.0109 |
+| Precipitation (sum, mm) | +0.100 t/ha per 100 mm | 0.022 | 0.0064 |
+| Daily maximum temperature (mean, °C) | −0.026 t/ha per °C | 0.43 | 0.0008 |
+| Solar radiation (sum) | −0.025 t/ha per 100 MJ/m² | 0.32 | 0.0012 |
 
-The water balance explains the most of the four, and still only 1.3% of the spread in yields. With 824 region-years even a weak slope gets a small p-value: for one x, t² = (n − 2)·R²/(1 − R²). The slopes for temperature and radiation cannot be told apart from zero.
+The water balance explains the most of the four, and still only 1.1% of the spread in yields. With 820 region-years even a weak slope gets a small p-value: for one x, t² = (n − 2)·R²/(1 − R²). The slopes for temperature and radiation cannot be told apart from zero.
 
 ## Running it
 

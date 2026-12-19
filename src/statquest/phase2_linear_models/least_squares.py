@@ -7,7 +7,7 @@ p-value for a true slope of zero, with n − 2 degrees of freedom.
 
 `__main__` checks the functions on five plots, on generated fields with a known
 slope, and on CY-Bench maize for Romania (yield on the season's water balance,
-824 region-years), against `scipy.stats.linregress`. It also draws
+820 region-years), against `scipy.stats.linregress`. It also draws
 `figures/least_squares_visualization.png`.
 """
 
@@ -147,11 +147,9 @@ def r_squared(y_true: np.ndarray, y_pred: np.ndarray) -> float:
 
 
 if __name__ == "__main__":
-    from pathlib import Path
-
     from matplotlib import pyplot as plt
 
-    from statquest.config import REGRESSION_COLUMNS
+    from statquest.config import PLOTS_DIR, REGRESSION_COLUMNS
     from statquest.phase0_foundation.load_cybench import load_cybench
     from statquest.phase2_linear_models.data_generator import generate_yields
 
@@ -282,12 +280,11 @@ if __name__ == "__main__":
     # --------------------------------------------------
     # Save and display figure
     # --------------------------------------------------
-    plots_path = Path(__file__).parents[3] / "figures"
-    plots_path.mkdir(parents=True, exist_ok=True)
+    PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
     fig.tight_layout()
     fig.savefig(
-        plots_path / "least_squares_visualization.png", dpi=300, bbox_inches="tight"
+        PLOTS_DIR / "least_squares_visualization.png", dpi=300, bbox_inches="tight"
     )
 
     # --------------------------------------------------
