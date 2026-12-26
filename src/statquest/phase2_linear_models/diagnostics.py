@@ -116,6 +116,55 @@ def plot_qq(y_true: np.ndarray, y_pred: np.ndarray) -> go.Figure:
     return fig
 
 
+def durbin_watson(resid: np.ndarray) -> float:
+    """Return DW = Σ(e_t − e_{t−1})² / Σ e_t², in the order the residuals are given.
+
+    Near 2 when neighbouring residuals are independent, near 0 when they are
+    alike, near 4 when they alternate; DW ≈ 2(1 − r_1).
+    """
+
+    numerator = np.sum(np.diff(resid) ** 2)
+    denominator = np.sum(resid**2)
+
+    if denominator == 0:
+        raise ValueError("Durbin–Watson is not defined when all residuals are 0")
+
+    return numerator / denominator
+
+
+def plot_residuals_by_year(
+    y_true: np.ndarray, y_pred: np.ndarray, years: np.ndarray
+) -> go.Figure:
+    """Plot the residuals against the harvest year, with a line at zero.
+
+    A cloud that rises through the years is a trend the model leaves out; a year
+    whose points all lie on one side of zero is a shock its regions share.
+    """
+
+    fig = go.Figure()
+
+    fig.add_trace(
+        go.Scatter(
+            x=years,
+            y=residuals(y_true, y_pred),
+            mode="markers",
+            marker={"color": "blue"},
+            name="Residuals",
+        )
+    )
+
+    fig.update_layout(
+        title="Residuals by year",
+        xaxis_title="Harvest year",
+        yaxis_title="Residuals",
+        template="plotly_white",
+    )
+
+    fig.add_hline(y=0, line_dash="dash", line_color="gray")
+
+    return fig
+
+
 if __name__ == "__main__":
     import statsmodels.api as sm
 
@@ -152,6 +201,9 @@ if __name__ == "__main__":
     # Visualization
     fig_residuals_vs_fitted = plot_residuals_vs_fitted(y, y_pred)
     fig_qq_plot = plot_qq(y, y_pred)
+    fig_res_by_year = plot_residuals_by_year(
+        y, y_pred, cybench_df["harvest_year"].to_numpy()
+    )
 
     PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
@@ -165,4 +217,15 @@ if __name__ == "__main__":
         PLOTS_DIR / "qq_cwb_sum.html",
         include_plotlyjs="cdn",
         div_id="qq_cwb_sum",
+    )
+
+    fig_res_by_year.write_html(
+        PLOTS_DIR / "residuals_by_year_cwb_sum.html",
+        include_plotlyjs="cdn",
+        div_id="residuals_by_year_cwb_sum",
+    )
+
+    # Durbin - Watson
+    np.testing.assert_allclose(
+        sm.stats.stattools.durbin_watson(resid), durbin_watson(resid)
     )
