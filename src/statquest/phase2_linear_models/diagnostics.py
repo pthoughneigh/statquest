@@ -3,11 +3,14 @@
 Step 2.2a. The t and p of 2.2 assume a straight-line relation, the same spread
 of errors everywhere, errors independent of each other and roughly normal, and
 no single point that drags the line. The functions take the observed y and the
-model's ŷ, not x, so the same checks serve every model from 2.3 on.
+model's ŷ, so the same checks serve every model from 2.3 on; only `leverage`
+takes x, and its formula holds for a line with one x.
 
 `__main__` runs them on CY-Bench maize for Romania, yield on the season's water
 balance (`cwb_sum`), checks them against statsmodels OLS, and writes
-`figures/residuals_vs_fitted_cwb_sum.html` and `figures/qq_cwb_sum.html`.
+`residuals_vs_fitted_cwb_sum.html`, `qq_cwb_sum.html` and
+`residuals_by_year_cwb_sum.html` to `figures/`. It then refits the line without
+the most influential row, and without each harvest year in turn.
 """
 
 import numpy as np
@@ -165,6 +168,37 @@ def plot_residuals_by_year(
     return fig
 
 
+def leverage(x: np.ndarray) -> np.ndarray:
+    """Return h_i = 1/n + (x_i − x̄)² / Σ(x_j − x̄)² for a line with an intercept.
+
+    How far each x lies from the mean, whatever its y. The values sum to 2, the
+    number of parameters; above 4/n is usually called high.
+    """
+
+    centered = x - x.mean()
+    return 1 / len(x) + np.square(centered) / np.sum(np.square(centered))
+
+
+def cooks_distance(
+    y_true: np.ndarray,
+    y_pred: np.ndarray,
+    h: np.ndarray,
+    p: int = 2,
+) -> np.ndarray:
+    """Return D_i = e_i² / (p·s²) · h_i / (1 − h_i)², with s² = Σe² / (n − p).
+
+    How far all the predictions move when point i is left out: a large residual
+    and a high leverage together. `p` counts the parameters, 2 for a line.
+    Above 1 is serious; 4/n only picks the points worth a look.
+    """
+
+    e = residuals(y_true, y_pred)
+    n = e.size
+    mse = np.sum(np.square(e)) / (n - p)
+
+    return (np.square(e) / (p * mse)) * (h / np.square(1 - h))
+
+
 if __name__ == "__main__":
     import statsmodels.api as sm
 
@@ -183,6 +217,11 @@ if __name__ == "__main__":
     slope, intercept = fit_linear_regression(x, y)
     y_pred = predict_line(x, slope, intercept)
     resid = residuals(y, y_pred)
+
+    for year in cybench_df["harvest_year"].dropna().unique():
+        df_temp = cybench_df.loc[cybench_df["harvest_year"] != year]
+        a, _ = fit_linear_regression(df_temp["cwb_sum"], df_temp["yield"])
+        print(f"{year}  {a:.6f}  {(a / slope):.2f}")
 
     # Reference implementation
     X = sm.add_constant(x)
@@ -229,3 +268,40 @@ if __name__ == "__main__":
     np.testing.assert_allclose(
         sm.stats.stattools.durbin_watson(resid), durbin_watson(resid)
     )
+
+    # Leverage and Cook distance
+    influence = results.get_influence()
+    h = influence.hat_matrix_diag
+    cook_distance = influence.cooks_distance[0]
+
+    np.testing.assert_allclose(h, leverage(x))
+    np.testing.assert_allclose(cook_distance, cooks_distance(y, y_pred, leverage(x)))
+    np.testing.assert_allclose(h.sum(), 2)
+
+    cybench_df_cook = cybench_df.copy()
+    cybench_df_cook["residual"] = residuals(y, y_pred)
+    cybench_df_cook["leverage"] = leverage(x)
+    cybench_df_cook["cooks_distance"] = cooks_distance(y, y_pred, h)
+
+    top10 = cybench_df_cook.nlargest(10, "cooks_distance")
+    without_top = cybench_df_cook.drop(index=top10.index[0])
+
+    print(
+        cybench_df_cook := top10[
+            [
+                "adm_id",
+                "harvest_year",
+                "cwb_sum",
+                "yield",
+                "cooks_distance",
+                "residual",
+                "leverage",
+            ]
+        ]
+    )
+
+    slope_cook, intercept_cook = fit_linear_regression(
+        without_top["cwb_sum"], without_top["yield"]
+    )
+    print("New slope: ", slope_cook)
+    print("New intercept: ", intercept_cook)
