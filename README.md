@@ -1,8 +1,8 @@
 # StatQuest, by hand
 
-Statistics and machine learning from the StatQuest YouTube course by Josh Starmer, implemented step by step in NumPy and pandas: first on one plant-disease dataset, then, from phase 2, on synthetic data where the right answer is known in advance and on real maize yields. scikit-learn and scipy check my results, and take over where writing it by hand would only cost time.
+Statistics and machine learning from the StatQuest YouTube course by Josh Starmer, implemented step by step in NumPy and pandas: first on one plant-disease dataset, then, from phase 2, on synthetic data where the right answer is known in advance and on real maize yields. scikit-learn, scipy and statsmodels check my results, and take over where writing it by hand would only cost time.
 
-Work in progress: the latest step is 2.2, simple linear regression.
+Work in progress: the latest step is 2.2a, diagnostics and intervals for simple linear regression.
 
 ## Data
 
@@ -27,6 +27,7 @@ From step 2.2 on, [CY-Bench](https://zenodo.org/records/17279151) v1.10, a crop-
 | 2.1 | Least squares: residuals, sums of squares, R², a grid search over slopes, a data generator with a known answer | `phase2_linear_models/least_squares.py`, `data_generator.py` |
 | 2.1a | The p-value from zero: a world where the dose does nothing, z, degrees of freedom and Student's t | no code |
 | 2.2 | Simple linear regression: the closed form for slope and intercept, the slope's standard error, t and p, all checked against `scipy.stats.linregress`; CY-Bench maize yields for Romania regressed on four seasonal weather variables | `phase2_linear_models/least_squares.py`, `phase0_foundation/load_cybench.py` |
+| 2.2a | Diagnostics and intervals: residual plots, Q-Q plot, Durbin–Watson, leverage and Cook's distance; the confidence interval for the slope and for the line, and the prediction interval, all checked against statsmodels | `phase2_linear_models/diagnostics.py`, `intervals.py` |
 
 ## Results so far
 
@@ -64,6 +65,15 @@ Maize in Romania, 820 region-years (step 2.2): the yield regressed on each of fo
 
 The water balance explains the most of the four, and still only 1.1% of the spread in yields. With 820 region-years even a weak slope gets a small p-value: for one x, t² = (n − 2)·R²/(1 − R²). The slopes for temperature and radiation cannot be told apart from zero.
 
+How far the water-balance line can be trusted (step 2.2a):
+
+- **The regions of one year move together.** Durbin–Watson is 0.99, where independent errors give about 2, and the year means alone explain 68% of the variance of the residuals. In 2007 and 2012 every region lies below the line, in 2018 every region above it.
+- **No single region-year drags the line, but whole years do.** Leaving out the most influential row changes the slope by 6%. Without 2012 the slope falls to 42% of its value, without 2007 to 49%, and without 2018 it rises by half.
+- **The usual interval for the slope is too narrow.** It runs from 0.03 to 0.15 t/ha per 100 mm if the 820 rows count as independent, and from −0.11 to 0.29 with each year treated as one group, so this model alone cannot show that the water balance matters.
+- **One region's yield is far less certain than the average.** At a water balance of −250 mm the average yield lies between 3.9 and 4.1 t/ha, a single region's between 1.0 and 7.0. Such prediction intervals hold 767 of the 820 yields (93.5%), but 50 of the 53 misses come from 2007 and 2017–2019.
+
+On synthetic data with independent errors, 95.21% of 10,000 intervals for the slope hold the true one, as a 95% interval should.
+
 ## Running it
 
 Needs Python 3.13 and [uv](https://docs.astral.sh/uv/).
@@ -84,6 +94,7 @@ uv run python -m statquest.phase1_evaluation.bias_variance
 uv run python -m statquest.phase2_linear_models.data_generator
 uv run python -m statquest.phase2_linear_models.least_squares
 uv run python -m statquest.phase2_linear_models.diagnostics
+uv run python -m statquest.phase2_linear_models.intervals
 ```
 
 Plots are written to `figures/`.
@@ -109,5 +120,6 @@ statquest/
     └── phase2_linear_models/
         ├── data_generator.py
         ├── diagnostics.py
+        ├── intervals.py
         └── least_squares.py
 ```
