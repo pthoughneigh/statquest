@@ -287,7 +287,7 @@ if __name__ == "__main__":
     without_top = cybench_df_cook.drop(index=top10.index[0])
 
     print(
-        cybench_df_cook := top10[
+        top10[
             [
                 "adm_id",
                 "harvest_year",
