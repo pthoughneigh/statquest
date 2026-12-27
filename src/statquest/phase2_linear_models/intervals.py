@@ -11,16 +11,17 @@ prediction interval holds 767 of the 820 yields, and nearly all the misses come
 from 2007 and 2017–2019.
 """
 
-import statsmodels.api as sm
 import numpy as np
+import statsmodels.api as sm
 from scipy import stats
 
 from statquest.phase0_foundation.load_cybench import load_cybench
 from statquest.phase2_linear_models.data_generator import generate_yields
 from statquest.phase2_linear_models.least_squares import (
     fit_linear_regression,
+    noise_std,
     predict_line,
-    se_a, noise_std,
+    se_a,
 )
 
 
@@ -45,6 +46,7 @@ def slope_interval(
     margin = t_critical * se
 
     return float(slope - margin), float(slope + margin)
+
 
 def line_interval(
     x0: float | np.ndarray,
@@ -75,6 +77,7 @@ def line_interval(
 
     return y0 - margin, y0 + margin
 
+
 def prediction_interval(
     x0: float | np.ndarray,
     x: np.ndarray,
@@ -93,7 +96,7 @@ def prediction_interval(
     y0 = a * x0 + b
 
     h0 = 1 / len(x) + (np.square(x0 - x.mean()) / np.sum(np.square(x - x.mean())))
-    se_line = s * np.sqrt(1+h0)
+    se_line = s * np.sqrt(1 + h0)
 
     df = len(x) - 2
     if df <= 0:
@@ -103,6 +106,7 @@ def prediction_interval(
     margin = t_critical * se_line
 
     return y0 - margin, y0 + margin
+
 
 if __name__ == "__main__":
     # Toy data
@@ -164,7 +168,6 @@ if __name__ == "__main__":
 
     print(f"\nSlope 2 in intervals: {interval_hit / 10000:.2%}")
 
-
     # Line confidence interval
     print("Line confidence interval: ")
     print(line_interval(-250.0, x_bench, y_bench))
@@ -176,7 +179,6 @@ if __name__ == "__main__":
 
     np.testing.assert_allclose(lower, frame["mean_ci_lower"])
     np.testing.assert_allclose(upper, frame["mean_ci_upper"])
-
 
     # Prediction confidence interval
 
@@ -191,14 +193,9 @@ if __name__ == "__main__":
     np.testing.assert_allclose(lower, frame["obs_ci_lower"])
     np.testing.assert_allclose(upper, frame["obs_ci_upper"])
 
-    interval_pairs = np.column_stack(
-        prediction_interval(x_bench, x_bench, y_bench)
-    )
+    interval_pairs = np.column_stack(prediction_interval(x_bench, x_bench, y_bench))
 
-    inside = (
-            (interval_pairs[:, 0] <= y_bench)
-            & (y_bench <= interval_pairs[:, 1])
-    )
+    inside = (interval_pairs[:, 0] <= y_bench) & (y_bench <= interval_pairs[:, 1])
 
     below_lower_bench = y_bench < interval_pairs[:, 0]
     above_upper_bench = y_bench > interval_pairs[:, 1]
@@ -207,6 +204,6 @@ if __name__ == "__main__":
     print("(CY Bench) Yields below lower bound: ", below_lower_bench.sum())
     print("(CY Bench) Yields above upper bound: ", above_upper_bench.sum())
     print("\nYears below lower bound: ")
-    print(cybench_df[below_lower_bench]['harvest_year'].unique())
+    print(cybench_df[below_lower_bench]["harvest_year"].unique())
     print("Years above upper bound: ")
-    print(cybench_df[above_upper_bench]['harvest_year'].unique())
+    print(cybench_df[above_upper_bench]["harvest_year"].unique())
